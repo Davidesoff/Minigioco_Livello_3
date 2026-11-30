@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missione Compleanno</title>
+<style>
+:root{--teal:#155a5a;--coral:#c9614e;--gold:#d9b25f;--cream:#fff8e9;--ink:#3d3027}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#fff2c9,#edc98e);font-family:Arial,sans-serif;color:var(--ink)}
+.card{width:min(92vw,620px);padding:26px;border:4px solid var(--teal);border-radius:24px;background:var(--cream);text-align:center;box-shadow:0 18px 50px #51351d33}h1{color:var(--teal);margin:.2em 0}.hint{color:#705c4c}.hidden{display:none}.hud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0}#arena{position:relative;height:min(56vh,390px);min-height:300px;overflow:hidden;border:3px dashed var(--gold);border-radius:18px;background:linear-gradient(#c9edf0 0 62%,#8bcf91 62%);touch-action:manipulation}.star{position:absolute;width:54px;height:54px;border:0;border-radius:50%;background:var(--coral);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 0 #984334}.main{border:0;border-radius:12px;background:var(--teal);color:#fff;padding:13px 20px;font-weight:800;font-size:16px;cursor:pointer}.main:focus,.star:focus,input:focus{outline:4px solid #ffd66b;outline-offset:3px}#result{display:none;margin-top:16px;padding:14px;border-radius:14px;background:#e8f3ec}#gamePassword{font-size:30px;letter-spacing:5px;color:var(--coral);font-weight:900}label{display:block;font-weight:800;margin:20px 0 8px}input{width:min(100%,300px);padding:13px;border:2px solid var(--gold);border-radius:10px;font-size:18px;text-align:center;text-transform:uppercase}.msg{min-height:28px;margin-top:16px;font-weight:800}.success{color:var(--teal)}.error{color:#a5362b}.tiny{font-size:12px;color:#766657}
+</style>
+</head>
+<body>
+<main class="card">
+<section id="gameView">
+<h1>⭐ La sfida ⭐</h1>
+<p>Acchiappa <strong>12 stelle</strong> prima che il tempo finisca. Se ci riesci, riceverai una password segreta.</p>
+<button id="start" class="main" type="button">INIZIA LA SFIDA</button>
+<div class="hud"><span>Punti: <b id="score">0</b>/12</span><span>Tempo: <b id="time">20</b>s</span></div>
+<section id="arena" aria-label="Area di gioco"></section>
+<section id="result" aria-live="polite"><h2>Missione compiuta! 🎉</h2><p>La password segreta è:</p><div id="gamePassword">SIMBA</div><p class="tiny">Conservala. Potrebbe tornare utile più avanti.</p></section>
+</section>
+<section id="finalView" class="hidden">
+<h1>🔐 Ultimo accesso</h1>
+<p>Ci siamo quasi. La vera sorpresa è protetta da un’ultima password.</p>
+<p class="hint">Inserisci la parola giusta per sbloccare il finale.</p>
+<form id="gate"><label for="finalPassword">Password</label><input id="finalPassword" type="password" autocomplete="off" required><br><button class="main" type="submit">SBLOCCA LA SORPRESA</button></form>
+<div id="message" class="msg" aria-live="polite"></div><p class="tiny">Maiuscole e minuscole non fanno differenza.</p>
+</section>
+</main>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search),isFinal=qs.has('finale');
+const game=document.querySelector('#gameView'),final=document.querySelector('#finalView');
+if(isFinal){game.classList.add('hidden');final.classList.remove('hidden');document.title='La vera sorpresa';}
+const arena=document.querySelector('#arena'),start=document.querySelector('#start'),scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),result=document.querySelector('#result');let score=0,time=20,timer=null,active=false;
+function position(btn){const maxX=Math.max(0,arena.clientWidth-60),maxY=Math.max(0,arena.clientHeight-60);btn.style.left=Math.floor(Math.random()*maxX)+'px';btn.style.top=Math.floor(Math.random()*maxY)+'px'}
+function spawn(){arena.innerHTML='';if(!active)return;const b=document.createElement('button');b.type='button';b.className='star';b.textContent='★';b.setAttribute('aria-label','Acchiappa la stella');position(b);b.addEventListener('click',()=>{if(!active)return;score++;scoreEl.textContent=score;if(score>=12){stop();result.style.display='block';start.textContent='GIOCA ANCORA'}else position(b)});arena.appendChild(b)}
+function stop(){active=false;clearInterval(timer);arena.innerHTML=''}
+function begin(){stop();score=0;time=20;scoreEl.textContent='0';timeEl.textContent='20';result.style.display='none';active=true;spawn();timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0){stop();start.textContent='RIPROVA';alert('Tempo scaduto! Ritenta: la password è ancora al sicuro.')}},1000)}
+start.addEventListener('click',begin);
+const gate=document.querySelector('#gate'),input=document.querySelector('#finalPassword'),msg=document.querySelector('#message');
+gate.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim().toUpperCase();if(v==='SIMBA'){msg.className='msg success';msg.textContent='Password corretta! Apertura della vera sorpresa…';setTimeout(()=>location.href='https://www.youtube.com/watch?v=o_VPnwAsQDg&list=RDo_VPnwAsQDg&start_radio=1',650)}else{msg.className='msg error';msg.textContent='Password non corretta. Riprova!';input.select()}});
+})();
+</script>
+</body></html>
